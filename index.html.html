@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuiz Teka Silang Kata RBT Tingkatan 3 Bab 3</title>
+<style>
+:root{--navy:#163b65;--blue:#2463a6;--gold:#ffd66b;--ink:#1c2b3a;--paper:#f4f7fb;--line:#cbd6e2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#163b65,#2875b8);color:white;padding:26px 16px;text-align:center}
+header h1{margin:0 0 8px;font-size:clamp(22px,4vw,34px)}header p{margin:0;color:#e4efff}
+main{max-width:1100px;margin:22px auto;padding:0 14px}.panel{background:white;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 5px 18px #18365312}
+.top{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.pill{background:#eaf2fb;color:#174b7b;border-radius:30px;padding:9px 14px;font-weight:bold}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.9fr);gap:16px}
+.board-wrap{overflow:auto;padding:8px 0}.board{display:grid;gap:2px;width:max-content;margin:auto;background:#dce5ef;padding:3px;border-radius:5px}
+.cell{width:clamp(25px,3.2vw,36px);height:clamp(25px,3.2vw,36px);position:relative;background:#fff}
+.cell input{width:100%;height:100%;border:1px solid #b9c9da;text-align:center;text-transform:uppercase;font-weight:bold;font-size:16px;color:#173b60;padding:0;border-radius:2px}
+.cell input:focus{outline:3px solid #f3c64f;z-index:2}
+.cell .num{position:absolute;top:1px;left:2px;font-size:8px;color:#52677d;pointer-events:none}
+.clues h3{color:var(--navy);margin:4px 0 10px}.clues ol{padding-left:28px;margin:0 0 18px}.clues li{padding:5px 3px;line-height:1.35}
+button{border:0;border-radius:10px;padding:12px 17px;font-weight:bold;cursor:pointer;margin:4px 5px 4px 0}
+.primary{background:var(--blue);color:white}.secondary{background:#e8eef5;color:#183c61}
+#result{font-weight:bold;margin-top:12px;min-height:24px}.correct input{background:#dcfce7;border-color:#16a34a}.wrong input{background:#fee2e2;border-color:#dc2626}
+.note{font-size:13px;color:#63758a;line-height:1.5}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.cell{width:28px;height:28px}.cell input{font-size:14px}}
+</style></head>
+<body>
+<header><h1>Jom Uji Minda!</h1><p>Teka Silang Kata RBT Tingkatan 3 · Bab 3: Reka Bentuk dalam Perniagaan</p></header>
+<main>
+<section class="panel top"><div><strong>Cabaran RBT</strong><div class="note">Baca petunjuk, kemudian isi huruf pada kotak yang betul.</div></div><div class="pill">10 perkataan · Markah automatik</div></section>
+<div class="layout">
+<section class="panel"><h2>Grid teka silang kata</h2><div class="board-wrap"><div id="board" class="board"></div></div>
+<button class="primary" onclick="checkAnswers()">Semak jawapan</button><button class="secondary" onclick="resetBoard()">Cuba semula</button><div id="result" aria-live="polite"></div>
+<p class="note">Petua: Gunakan huruf tanpa jarak. Contohnya, PEMASARAN. Klik kotak untuk menaip satu huruf.</p></section>
+<section class="panel clues"><h2>Petunjuk</h2><h3>Mendatar</h3><ol id="across"></ol><h3>Menegak</h3><ol id="down"></ol></section>
+</div>
+<section class="panel"><strong>Nota guru:</strong><p class="note">Kuiz ini ialah bahan latihan berdasarkan istilah umum dalam topik Reka Bentuk dalam Perniagaan. Sila semak dan sesuaikan istilah serta petunjuk dengan buku teks dan pengajaran cikgu sebelum diedarkan kepada murid.</p></section>
+</main>
+<script>
+const puzzle = {"rows": 19, "cols": 15, "placements": [{"answer": "PEMASARAN", "clue": "Aktiviti memperkenalkan produk kepada pengguna.", "r": 3, "c": 6, "d": 0, "number": 4}, {"answer": "PEMBUNGKUSAN", "clue": "Reka bentuk bahan yang melindungi dan membalut produk.", "r": 3, "c": 6, "d": 1, "number": 4}, {"answer": "PENGGUNA", "clue": "Individu yang membeli atau menggunakan produk.", "r": 8, "c": 4, "d": 0, "number": 6}, {"answer": "PENJENAMAAN", "clue": "Proses membina identiti dan imej sesuatu produk.", "r": 8, "c": 4, "d": 1, "number": 6}, {"answer": "PROMOSI", "clue": "Aktiviti menarik minat pelanggan terhadap produk.", "r": 0, "c": 8, "d": 1, "number": 1}, {"answer": "PRODUK", "clue": "Barang atau perkhidmatan yang ditawarkan kepada pelanggan.", "r": 1, "c": 7, "d": 0, "number": 2}, {"answer": "PENGIKLANAN", "clue": "Kaedah menyampaikan maklumat produk kepada orang ramai.", "r": 6, "c": 10, "d": 1, "number": 5}, {"answer": "MEDIA", "clue": "Saluran yang digunakan untuk menyampaikan iklan.", "r": 14, "c": 0, "d": 0, "number": 8}, {"answer": "LOGO", "clue": "Lambang grafik yang mewakili sesuatu jenama.", "r": 12, "c": 10, "d": 0, "number": 7}, {"answer": "HARGA", "clue": "Nilai wang yang perlu dibayar untuk mendapatkan produk.", "r": 2, "c": 13, "d": 1, "number": 3}], "numbers": [{"r": 3, "c": 6, "n": 4}, {"r": 8, "c": 4, "n": 6}, {"r": 0, "c": 8, "n": 1}, {"r": 1, "c": 7, "n": 2}, {"r": 6, "c": 10, "n": 5}, {"r": 14, "c": 0, "n": 8}, {"r": 12, "c": 10, "n": 7}, {"r": 2, "c": 13, "n": 3}]};
+const board=document.getElementById('board');
+board.style.gridTemplateColumns=`repeat(${puzzle.cols}, auto)`;
+const cells={};
+const key=(r,c)=>`${r},${c}`;
+const occupied=new Set();
+const starts={};
+puzzle.placements.forEach(p=>{
+  for(let i=0;i<p.answer.length;i++){
+    const r=p.r+(p.d?i:0),c=p.c+(p.d?0:i);
+    occupied.add(key(r,c));
+  }
+  starts[key(p.r,p.c)]=p.number;
+});
+for(let r=0;r<puzzle.rows;r++)for(let c=0;c<puzzle.cols;c++){
+  const k=key(r,c),el=document.createElement('div');
+  if(occupied.has(k)){
+    el.className='cell';
+    if(starts[k]){const n=document.createElement('span');n.className='num';n.textContent=starts[k];el.appendChild(n)}
+    const input=document.createElement('input');input.maxLength=1;input.autocomplete='off';input.setAttribute('aria-label',`Baris ${r+1}, lajur ${c+1}`);
+    input.addEventListener('input',()=>{input.value=input.value.replace(/[^a-z]/gi,'').toUpperCase();});
+    el.appendChild(input);cells[k]={el,input};
+  }else{el.style.width='clamp(25px,3.2vw,36px)';el.style.height='clamp(25px,3.2vw,36px)';el.style.background='#dce5ef'}
+  board.appendChild(el);
+}
+function makeClues(dir,id){
+ const list=document.getElementById(id);
+ puzzle.placements.filter(p=>p.d===dir).sort((a,b)=>a.number-b.number).forEach(p=>{
+  const li=document.createElement('li');li.value=p.number;li.textContent=p.clue;list.appendChild(li);
+ });
+}
+makeClues(0,'across');makeClues(1,'down');
+function checkAnswers(){
+ let score=0;
+ puzzle.placements.forEach(p=>{
+  let good=true;
+  for(let i=0;i<p.answer.length;i++){
+   const r=p.r+(p.d?i:0),c=p.c+(p.d?0:i),input=cells[key(r,c)].input;
+   if(input.value!==p.answer[i])good=false;
+  }
+  for(let i=0;i<p.answer.length;i++){
+   const r=p.r+(p.d?i:0),c=p.c+(p.d?0:i),el=cells[key(r,c)].el;
+   el.classList.remove('correct','wrong');el.classList.add(good?'correct':'wrong');
+  }
+  if(good)score++;
+ });
+ const pct=Math.round(score/puzzle.placements.length*100);
+ document.getElementById('result').textContent=`Markah: ${score} / ${puzzle.placements.length} (${pct}%). `+(score===puzzle.placements.length?'Tahniah! Semua jawapan betul!':'Teruskan usaha. Kotak hijau menandakan perkataan yang betul.');
+}
+function resetBoard(){
+ Object.values(cells).forEach(({el,input})=>{input.value='';el.classList.remove('correct','wrong')});
+ document.getElementById('result').textContent='';
+}
+</script></body></html>
